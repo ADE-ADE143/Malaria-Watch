@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MalariaWatch — Ogun State</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-dot"></div>
+    MalariaWatch Ogun
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Dashboard</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Data Sources</a></li>
+    <li><a href="/logout" style="color:#f28b82;">Logout</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">
+    <span>●</span> Live Prediction System
+  </div>
+  <h1>Malaria Risk Prediction<br>for Ogun State</h1>
+  <p>Environmental data-driven risk assessment using a Random Forest model trained on NASA satellite data (2015–2024).</p>
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-num">95.8%</div>
+      <div class="stat-lbl">Model Accuracy</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">120</div>
+      <div class="stat-lbl">Training Records</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2015–2024</div>
+      <div class="stat-lbl">Data Range</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">NASA</div>
+      <div class="stat-lbl">Data Source</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="page">
+
+  <!-- METRIC TILES -->
+  <div class="grid-3">
+    <div class="metric-tile">
+      <div class="metric-label">Current Month</div>
+      <div class="metric-value" id="curMonth">—</div>
+      <div class="metric-sub">Select a month to predict</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Predicted Risk</div>
+      <div class="metric-value" id="curRisk" style="color: var(--moss);">—</div>
+      <div class="metric-sub" id="curConf">Awaiting prediction</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Peak Risk Season</div>
+      <div class="metric-value" style="font-size:1rem; padding-top:4px;">April – October</div>
+      <div class="metric-sub">Rainy season, Ogun State</div>
+    </div>
+  </div>
+
+  <!-- TWO COLUMNS -->
+  <div class="grid-2">
+
+    <!-- PREDICTOR CARD -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon">🌿</div>
+        <h2>Risk Predictor</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="autofill-notice" id="notice">
+          ✅ Values auto-filled with typical Ogun State data. You can adjust if needed.
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            Month
+            <div class="tip-wrap">
+              <span class="tip-icon">?</span>
+              <div class="tip-box">Select a month — environmental values will be filled automatically based on typical Ogun State conditions.</div>
+            </div>
+          </div>
+          <select id="month" onchange="autoFill()">
+            <option value="">— Select month —</option>
+            <option value="1">January</option><option value="2">February</option>
+            <option value="3">March</option><option value="4">April</option>
+            <option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option>
+            <option value="9">September</option><option value="10">October</option>
+            <option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            Average Temperature
+            <div class="tip-wrap">
+              <span class="tip-icon">?</span>
+              <div class="tip-box">Average monthly temperature in °C. Mosquitoes thrive best between 24–28°C.</div>
+            </div>
+          </div>
+          <div class="form-hint">°C · typical range: 23 – 31</div>
+          <input type="number" id="temp" placeholder="e.g. 27.5" step="0.1" min="15" max="45" />
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            Rainfall
+            <div class="tip-wrap">
+              <span class="tip-icon">?</span>
+              <div class="tip-box">Total monthly rainfall in mm. Higher rainfall creates more breeding sites for mosquitoes.</div>
+            </div>
+          </div>
+          <div class="form-hint">mm · typical range: 0 – 280</div>
+          <input type="number" id="rainfall" placeholder="e.g. 180" step="0.1" min="0" max="500" />
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            Humidity
+            <div class="tip-wrap">
+              <span class="tip-icon">?</span>
+              <div class="tip-box">Percentage of moisture in the air. Above 75% helps mosquitoes survive longer.</div>
+            </div>
+          </div>
+          <div class="form-hint">% · typical range: 40 – 95</div>
+          <input type="number" id="humidity" placeholder="e.g. 82" step="1" min="0" max="100" />
+        </div>
+
+        <button class="btn-predict" id="btn" onclick="predict()">Predict Malaria Risk</button>
+
+        <div id="result"></div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+
+      <!-- MONTHLY RISK CALENDAR -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">📅</div>
+          <h2>Seasonal Risk Calendar</h2>
+        </div>
+        <div class="card-body">
+          <p style="font-size:0.75rem; color: var(--ink2); margin-bottom:0.75rem;">Click a month to auto-fill the predictor.</p>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+
+      <!-- CHART -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">📊</div>
+          <h2>Monthly Rainfall Profile</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="rainfallChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INFO STRIP -->
+  <div class="info-strip">
+    <div class="info-tile">
+      <strong>High risk conditions</strong>
+      Rainfall above 150 mm, humidity above 78%, temperature between 24–28°C. Typical April – October.
+    </div>
+    <div class="info-tile">
+      <strong>Low risk conditions</strong>
+      Rainfall below 30 mm, humidity below 60%. Typical dry season: November – March.
+    </div>
+    <div class="info-tile">
+      <strong>About this model</strong>
+      Random Forest trained on NASA POWER satellite data for Ogun State. 95.8% test accuracy, 5-fold cross-validation.
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  MalariaWatch · Ogun State Malaria Risk Prediction System · Final Year Project · Data: NASA POWER API
+</footer>
+
+<script>
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+
+  const DATA = {
+    1:  { temp:23.7, rain:0.6,   hum:76  },
+    2:  { temp:26.5, rain:33.0,  hum:87  },
+    3:  { temp:26.7, rain:207.4, hum:88  },
+    4:  { temp:26.6, rain:71.1,  hum:89  },
+    5:  { temp:26.2, rain:147.3, hum:91  },
+    6:  { temp:25.3, rain:215.4, hum:92  },
+    7:  { temp:25.0, rain:122.8, hum:90  },
+    8:  { temp:24.9, rain:105.1, hum:90  },
+    9:  { temp:25.1, rain:204.0, hum:91  },
+    10: { temp:25.8, rain:166.5, hum:91  },
+    11: { temp:26.2, rain:52.8,  hum:87  },
+    12: { temp:23.1, rain:0.9,   hum:70  }
+  };
+
+  const RISK_CAL = {
+    1:'low',2:'low',3:'high',4:'high',5:'high',6:'high',
+    7:'high',8:'high',9:'high',10:'high',11:'high',12:'low'
+  };
+
+  // Build calendar
+  const calGrid = document.getElementById('calGrid');
+  MONTHS.forEach((m, i) => {
+    const n   = i + 1;
+    const div = document.createElement('div');
+    div.className = `cal-cell ${RISK_CAL[n]}`;
+    div.id = `cal-${n}`;
+    div.innerHTML = `<div class="cal-month">${m.slice(0,3)}</div><div class="cal-risk">${RISK_CAL[n] === 'high' ? 'High' : 'Low'}</div>`;
+    div.onclick = () => {
+      document.getElementById('month').value = n;
+      autoFill();
+      document.querySelectorAll('.cal-cell').forEach(c => c.classList.remove('selected'));
+      div.classList.add('selected');
+    };
+    calGrid.appendChild(div);
+  });
+
+  // Rainfall chart
+  const ctx = document.getElementById('rainfallChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: MONTHS.map(m => m.slice(0,3)),
+      datasets: [{
+        label: 'Avg Rainfall (mm)',
+        data: Object.values(DATA).map(d => d.rain),
+        backgroundColor: Object.keys(DATA).map(k =>
+          RISK_CAL[k] === 'high' ? 'rgba(193,18,31,0.7)' : 'rgba(45,106,79,0.7)'
+        ),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.parsed.y.toFixed(1)} mm`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  function autoFill() {
+    const m = parseInt(document.getElementById('month').value);
+    if (!m) return;
+    const d = DATA[m];
+    const tEl = document.getElementById('temp');
+    const rEl = document.getElementById('rainfall');
+    const hEl = document.getElementById('humidity');
+    tEl.value = d.temp; rEl.value = d.rain; hEl.value = d.hum;
+    [tEl, rEl, hEl].forEach(el => {
+      el.classList.add('filled');
+      setTimeout(() => el.classList.remove('filled'), 2000);
+    });
+    document.getElementById('notice').classList.add('show');
+    document.getElementById('curMonth').textContent = MONTHS[m - 1];
+    document.querySelectorAll('.cal-cell').forEach(c => c.classList.remove('selected'));
+    const cell = document.getElementById(`cal-${m}`);
+    if (cell) cell.classList.add('selected');
+  }
+
+  async function predict() {
+    const btn   = document.getElementById('btn');
+    const res   = document.getElementById('result');
+    const month = document.getElementById('month').value;
+    const temp  = document.getElementById('temp').value;
+    const rain  = document.getElementById('rainfall').value;
+    const hum   = document.getElementById('humidity').value;
+
+    if (!month || !temp || !rain || !hum) {
+      res.className = 'err';
+      res.style.display = 'block';
+      res.innerHTML = '<p style="font-size:0.82rem;color:#7a5c00;">⚠️ Please select a month first — values will fill automatically.</p>';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Analysing...';
+    res.style.display = 'none';
+
+    try {
+      const r = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          avg_temp: parseFloat(temp), rainfall: parseFloat(rain),
+          humidity: parseFloat(hum), month_num: parseInt(month)
+        })
+      });
+
+      const data = await r.json();
+      if (data.error) { showErr(data.error); return; }
+
+      const isHigh = data.prediction === 1;
+      const cls    = isHigh ? 'high' : 'low';
+      const adv    = isHigh
+        ? '<strong>Recommendation:</strong> High transmission period. Increase mosquito control, distribute insecticide-treated nets, and ensure antimalarial supply across Ogun State health facilities.'
+        : '<strong>Recommendation:</strong> Low transmission risk. Maintain routine surveillance and standard preventive measures through the dry season.';
+
+      res.className = cls;
+      res.innerHTML = `
+        <div class="res-label ${cls}">${data.risk_label}</div>
+        <div class="res-conf">Model confidence: ${data.confidence}%</div>
+        <div class="prob-row">
+          <span class="prob-lbl">Low Risk</span>
+          <div class="prob-track"><div class="prob-fill l" style="width:${data.prob_low}%"></div></div>
+          <span class="prob-pct">${data.prob_low}%</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-lbl">High Risk</span>
+          <div class="prob-track"><div class="prob-fill h" style="width:${data.prob_high}%"></div></div>
+          <span class="prob-pct">${data.prob_high}%</span>
+        </div>
+        <p class="advisory">${adv}</p>`;
+      res.style.display = 'block';
+
+      document.getElementById('curRisk').textContent = data.risk_label;
+      document.getElementById('curRisk').style.color = isHigh ? 'var(--high)' : 'var(--low)';
+      document.getElementById('curConf').textContent = `${data.confidence}% confidence`;
+
+    } catch(e) {
+      showErr('Could not reach the server. Make sure app.py is running.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Predict Malaria Risk';
+    }
+  }
+
+  function showErr(msg) {
+    const res = document.getElementById('result');
+    res.className = 'err';
+    res.innerHTML = `<p style="font-size:0.82rem;color:#7a5c00;">⚠️ ${msg}</p>`;
+    res.style.display = 'block';
+  }
+</script>
+</body>
+</html>

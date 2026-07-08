@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MalariaWatch — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--sand);
+    }
+
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+
+    .login-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(26,58,42,0.10);
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+    }
+
+    .login-header {
+      background: linear-gradient(135deg, var(--forest) 0%, #2d5a3a 100%);
+      padding: 2rem 1.75rem 1.75rem;
+      text-align: center;
+      color: #fff;
+    }
+
+    .login-logo {
+      width: 48px; height: 48px;
+      background: rgba(82,183,136,0.2);
+      border: 1.5px solid rgba(82,183,136,0.4);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin: 0 auto 0.75rem;
+    }
+
+    .login-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      margin-bottom: 0.3rem;
+    }
+
+    .login-header p {
+      font-size: 0.78rem;
+      color: #a8c5b0;
+    }
+
+    .login-body { padding: 1.75rem; }
+
+    .flash-error {
+      background: #fff0f0;
+      border: 1px solid #f5b8bb;
+      border-radius: 7px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.78rem;
+      color: #9a0f17;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .flash-error.show { display: block; }
+
+    .login-group { margin-bottom: 1rem; }
+
+    .login-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--forest);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+      background: var(--sand);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .login-input:focus {
+      outline: none;
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+      background: #fff;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.8rem;
+      background: var(--moss);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .btn-login:hover { background: var(--forest); }
+
+    .login-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #8a9e8e;
+      margin-top: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .login-footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.72rem;
+      color: #8a9e8e;
+      border-top: 1px solid var(--border);
+      background: var(--sand);
+    }
+
+    {% if error %}
+    .flash-error { display: block; }
+    {% endif %}
+  </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+  <div class="login-box">
+
+    <div class="login-header">
+      <div class="login-logo">🌿</div>
+      <h1>MalariaWatch</h1>
+      <p>Ogun State Malaria Risk Prediction System</p>
+    </div>
+
+    <div class="login-body">
+
+      <div class="flash-error {% if error %}show{% endif %}">
+        ⚠️ {{ error if error else '' }}
+      </div>
+
+      <form method="POST" action="/login">
+        <div class="login-group">
+          <label class="login-label" for="username">Username</label>
+          <input class="login-input" type="text" id="username" name="username"
+                 placeholder="Enter your username" required autocomplete="username" />
+        </div>
+
+        <div class="login-group">
+          <label class="login-label" for="password">Password</label>
+          <input class="login-input" type="password" id="password" name="password"
+                 placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+
+        <button class="btn-login" type="submit">Sign In</button>
+      </form>
+
+      <p class="login-note">
+        Demo credentials: <strong>admin</strong> / <strong>malaria2024</strong><br>
+        This system is for authorized health officials only.
+      </p>
+
+    </div>
+
+    <div class="login-footer">
+      MalariaWatch · Ogun State · Final Year Project
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
